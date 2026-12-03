@@ -85,7 +85,7 @@
  a base para algoritmos quânticos capazes de explorar espaços de solução de forma
  mais eficiente do que algoritmos clássicos em determinados tipos de problemas.
 
- Em termos matemáticos, o principio da superposição quântica diz que a combinação
+ Em termos matemáticos, o princípio da superposição quântica diz que a combinação
  linear de dois ou mais vetores de estados no mesmo espaço de Hilbert também é um
  estado do sistema. Para entender isso, considere um sistema com um único qubit.
  Nele, os estados são representados pelos vetores:
@@ -1948,7 +1948,7 @@ qc = QuantumCircuit(4, 4)
 
 # ══════════════════════════════════════════════════════════════════════════════
 #
-# ALGORITMO DE GROOVER
+# EXECUÇÃO DO ALGORITMO DE GROOVER
 #
 #
 #             ├ 1 ┤ ├──── 2 ────┤ ├──────────────── 3 ────────────────┤
@@ -1979,156 +1979,159 @@ qc = QuantumCircuit(4, 4)
 # ══════════════════════════════════════════════════════════════════════════════
 
 
-# ==============================================================================
-#
-# 1. CRIA A SUPERPOSIÇÃO:
-#
-#
-#                ┌───┐
-#   q0(A) |0⟩────┤ H ├────
-#                └───┘
-#                ┌───┐
-#   q1(B) |0⟩────┤ H ├────
-#                └───┘
-#
-#
-# Inicialmente as entradas A e B estão no estado:
-#
-#
-#   ∣00⟩
-#
-#
-# Ao aplicar a porta Hadamard a ambas as entradas, entra em superposição uniforme
-# de A e B:
-#
-#
-#   ∣00⟩ → 1/2(∣00⟩ + ∣01⟩ + ∣10⟩ + ∣11⟩)
-#
-#
-# As amplitudes de probabilidades para cada estado, portanto, ficam:
-#
-#
-#   |00⟩ ⇒  1/2
-#   |01⟩ ⇒  1/2
-#   |10⟩ ⇒  1/2
-#   |11⟩ ⇒  1/2
-#
-# ==============================================================================
+def run_grover_algorithm():
 
 
-qc.h(0)
+    # ==========================================================================
+    #
+    # 1. CRIA A SUPERPOSIÇÃO:
+    #
+    #
+    #                ┌───┐
+    #   q0(A) |0⟩────┤ H ├─
+    #                └───┘
+    #                ┌───┐
+    #   q1(B) |0⟩────┤ H ├─
+    #                └───┘
+    #
+    #
+    # Inicialmente as entradas A e B estão no estado:
+    #
+    #
+    #   ∣00⟩
+    #
+    #
+    # Ao aplicar a porta Hadamard a ambas as entradas, entra em superposição
+    # uniforme de A e B:
+    #
+    #
+    #   ∣00⟩ → 1/2(∣00⟩ + ∣01⟩ + ∣10⟩ + ∣11⟩)
+    #
+    #
+    # As amplitudes de probabilidades para cada estado, portanto, ficam:
+    #
+    #
+    #   |00⟩ ⇒  1/2
+    #   |01⟩ ⇒  1/2
+    #   |10⟩ ⇒  1/2
+    #   |11⟩ ⇒  1/2
+    #
+    # ==========================================================================
+
+
+    qc.h(0)
   
-qc.h(1)  
+    qc.h(1)  
 
 
-# ==============================================================================
-#
-# 2. ORÁCULO:
-#
-#
-#             ┌───┐   ┌───┐
-#   q0(A) ────┤ X ├─●─┤ X ├────
-#             └───┘ │ └───┘
-#                   │
-#   q1(B) ──────────●──────────
-#
-#
-#
-# Transforma as amplitudes de probabilidades:
-#
-#
-#   |00⟩ ⇒  1/2
-#   |01⟩ ⇒  1/2
-#   |10⟩ ⇒  1/2
-#   |11⟩ ⇒  1/2
-#
-#
-# em:
-#
-#
-#   |00⟩ ⇒  1/2
-#   |01⟩ ⇒  1/2
-#   |10⟩ ⇒ −1/2
-#   |11⟩ ⇒  1/2
-#
-#
-# A fase de amplitude negativa em |10⟩ prepara para a seleção deste estado pelo
-# operador de difusão.
-#
-# ==============================================================================
+    # ==========================================================================
+    #
+    # 2. ORÁCULO:
+    #
+    #
+    #             ┌───┐   ┌───┐
+    #   q0(A) ────┤ X ├─●─┤ X ├────
+    #             └───┘ │ └───┘
+    #                   │
+    #   q1(B) ──────────●──────────
+    #
+    #
+    #
+    # Transforma as amplitudes de probabilidades:
+    #
+    #
+    #   |00⟩ ⇒  1/2
+    #   |01⟩ ⇒  1/2
+    #   |10⟩ ⇒  1/2
+    #   |11⟩ ⇒  1/2
+    #
+    #
+    # em:
+    #
+    #
+    #   |00⟩ ⇒  1/2
+    #   |01⟩ ⇒  1/2
+    #   |10⟩ ⇒ −1/2
+    #   |11⟩ ⇒  1/2
+    #
+    #
+    # A fase de amplitude negativa em |10⟩ prepara para a seleção deste estado
+    # pelo operador de difusão.
+    #
+    # ==========================================================================
 
 
-qc.x(0)
+    qc.x(0)
 
-qc.cz(0, 1)
+    qc.cz(0, 1)
 
-qc.x(0)
-
-
-# ==============================================================================
-#
-# 3. OPERADOR DE DIFUSÃO (DIFUSOR):
-#
-#
-#             ┌───┐ ┌───┐                 ┌───┐ ┌───┐
-#   q0(A) ────┤ H ├─┤ X ├────────●────────┤ X ├─┤ H ├────
-#             └───┘ └───┘        │        └───┘ └───┘
-#             ┌───┐ ┌───┐ ┌───┐  │  ┌───┐ ┌───┐ ┌───┐
-#   q1(B) ────┤ H ├─┤ X ├─┤ H ├──⊕──┤ H ├─┤ X ├─┤ H ├────
-#             └───┘ └───┘ └───┘     └───┘ └───┘ └───┘
-#
-#
-# Transforma as amplitudes de probabilidades de:
-#
-#
-#   |00⟩ ⇒  1/2
-#   |01⟩ ⇒  1/2
-#   |10⟩ ⇒ −1/2
-#   |11⟩ ⇒  1/2
-#
-#
-# em:
-#
-#   |00⟩ ⇒  0
-#   |01⟩ ⇒  0
-#   |10⟩ ⇒ −1
-#   |11⟩ ⇒  0
-#
-#
-# Com isso, o estado |10⟩ tem em torno de 100% de probabilidade de colapsar nele,
-# e os demais estados tem em torno de 0%.
-#
-# ==============================================================================
+    qc.x(0)
 
 
-qc.h(0)
+    # ==========================================================================
+    #
+    # 3. OPERADOR DE DIFUSÃO (DIFUSOR):
+    #
+    #
+    #             ┌───┐ ┌───┐                 ┌───┐ ┌───┐
+    #   q0(A) ────┤ H ├─┤ X ├────────●────────┤ X ├─┤ H ├────
+    #             └───┘ └───┘        │        └───┘ └───┘
+    #             ┌───┐ ┌───┐ ┌───┐  │  ┌───┐ ┌───┐ ┌───┐
+    #   q1(B) ────┤ H ├─┤ X ├─┤ H ├──⊕──┤ H ├─┤ X ├─┤ H ├────
+    #             └───┘ └───┘ └───┘     └───┘ └───┘ └───┘
+    #
+    #
+    # Transforma as amplitudes de probabilidades de:
+    #
+    #
+    #   |00⟩ ⇒  1/2
+    #   |01⟩ ⇒  1/2
+    #   |10⟩ ⇒ −1/2
+    #   |11⟩ ⇒  1/2
+    #
+    #
+    # em:
+    #
+    #   |00⟩ ⇒  0
+    #   |01⟩ ⇒  0
+    #   |10⟩ ⇒ −1
+    #   |11⟩ ⇒  0
+    #
+    #
+    # Com isso, o estado |10⟩ tem em torno de 100% de probabilidade de colapsar
+    # nele, e os demais estados tem em torno de 0%.
+    #
+    # ==========================================================================
 
-qc.h(1)  
 
-qc.x(0) 
+    qc.h(0)
 
-qc.x(1)
+    qc.h(1)  
 
-qc.h(1)
+    qc.x(0) 
 
-qc.cx(0, 1)
+    qc.x(1)
 
-qc.h(1)
+    qc.h(1)
 
-qc.x(0)
+    qc.cx(0, 1)
 
-qc.x(1)
+    qc.h(1)
 
-qc.h(0)
+    qc.x(0)
 
-qc.h(1)
+    qc.x(1)
+
+    qc.h(0)
+
+    qc.h(1)
 
 
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 #
-# HALF ADDER
+# EXECUÇÃO DO HALF ADDER
 #
 #
 #   q0(A) ────●─────────●────
@@ -2174,94 +2177,97 @@ qc.h(1)
 # ══════════════════════════════════════════════════════════════════════════════
 
 
-# ==============================================================================
-#
-# 1. OPERAÇÃO CNOT(A → SUM):
-#
-#
-# Matematicamente:
-#
-#
-#   |SUM,A⟩ → |SUM⊕A,A⟩
-#
-#
-# Como inicialmente SUM = |0⟩, então:
-#
-#
-#   SUM = 0⊕A = A ⇒
-#   SUM = A
-#
-#
-# Após esta etapa, o estado fica:
-#
-#
-#   |0,0,B,A⟩ → |0,A,B,A⟩
-#
-# ==============================================================================
-
-qc.cx(0, 2)
+def run_half_adder():
 
 
-# ==============================================================================
-#
-# 2. OPERAÇÃO CNOT(B → SUM):
-#
-#
-# Matematicamente:
-#
-#
-#   |SUM,B⟩ → |SUM⊕B,B⟩
-#
-#
-# Como SUM = A, então:
-#
-#
-#   SUM = A⊕B
-#
-#
-# Após esta etapa, o estado fica:
-#
-#
-#   |0,A,B,A⟩ → |0,A⊕B,B,A⟩
-#
-#
-# O qubit SUM agora contém a soma binária sem carry (ver colunas 1, 2 e 3 da 
-# tabela verdade acima).
-#
-# ==============================================================================
+    # ==========================================================================
+    #
+    # 1. OPERAÇÃO CNOT(A → SUM):
+    #
+    #
+    # Matematicamente:
+    #
+    #
+    #   |SUM,A⟩ → |SUM⊕A,A⟩
+    #
+    #
+    # Como inicialmente SUM = |0⟩, então:
+    #
+    #
+    #   SUM = 0⊕A = A ⇒
+    #   SUM = A
+    #
+    #
+    # Após esta etapa, o estado fica:
+    #
+    #
+    #   |0,0,B,A⟩ → |0,A,B,A⟩
+    #
+    # ==========================================================================
 
-qc.cx(1, 2)
+    qc.cx(0, 2)
 
 
-# ==============================================================================
-#
-# 3. OPERAÇÃO CCX(A,B → CARRY):
-#
-#
-# Matematicamente:
-#
-#
-#   |C,B,A⟩ → |C⊕(A⋅B),B,A⟩
-#
-#
-# Como CARRY = |0⟩, então:
-#
-#
-#   CARRY = A⋅B
-#
-#
-# Após esta etapa, o estado fica:
-#
-#
-#   |0,A⊕B,B,A⟩ → |A⋅B,A⊕B,B,A⟩
-#
-#
-# O qubit CARRY agora contém o "vai um" resultante da operação A⋅B. Neste caso,
-# CARRY será |1⟩ somente quando A = |1⟩ e B = |1⟩.
-#
-# ==============================================================================
+    # ==========================================================================
+    #
+    # 2. OPERAÇÃO CNOT(B → SUM):
+    #
+    #
+    # Matematicamente:
+    #
+    #
+    #   |SUM,B⟩ → |SUM⊕B,B⟩
+    #
+    #
+    # Como SUM = A, então:
+    #
+    #
+    #   SUM = A⊕B
+    #
+    #
+    # Após esta etapa, o estado fica:
+    #
+    #
+    #   |0,A,B,A⟩ → |0,A⊕B,B,A⟩
+    #
+    #
+    # O qubit SUM agora contém a soma binária sem carry (ver colunas 1, 2 e 3 da 
+    # tabela verdade acima).
+    #
+    # ==========================================================================
 
-qc.ccx(0, 1, 3)
+    qc.cx(1, 2)
+
+
+    # ==========================================================================
+    #
+    # 3. OPERAÇÃO CCX(A,B → CARRY):
+    #
+    #
+    # Matematicamente:
+    #
+    #
+    #   |C,B,A⟩ → |C⊕(A⋅B),B,A⟩
+    #
+    #
+    # Como CARRY = |0⟩, então:
+    #
+    #
+    #   CARRY = A⋅B
+    #
+    #
+    # Após esta etapa, o estado fica:
+    #
+    #
+    #   |0,A⊕B,B,A⟩ → |A⋅B,A⊕B,B,A⟩
+    #
+    #
+    # O qubit CARRY agora contém o "vai um" resultante da operação A⋅B. Neste
+    # caso, CARRY será |1⟩ somente quando A = |1⟩ e B = |1⟩.
+    #
+    # ==========================================================================
+
+    qc.ccx(0, 1, 3)
 
 
 
@@ -2277,18 +2283,22 @@ qc.ccx(0, 1, 3)
 # ══════════════════════════════════════════════════════════════════════════════
 
 
-qc_no_meas = qc.remove_final_measurements(inplace=False)
+def extract_data():
 
-U = Operator(qc_no_meas)
+    qc_no_meas = qc.remove_final_measurements(inplace=False)
 
-state = Statevector.from_instruction(qc_no_meas) # Statevector(qc_no_meas)
+    U = Operator(qc_no_meas)
+
+    state = Statevector.from_instruction(qc_no_meas)
+
+    return U, state
 
 
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 #
-# MEDIÇÃO DO CIRCUITO (COLAPSO DA FUNÇÃO DE ONDA)
+# MEDIÇÃO DOS QUBITS (COLAPSO DA FUNÇÃO DE ONDA)
 #
 #
 #       ┌─┐
@@ -2316,21 +2326,205 @@ state = Statevector.from_instruction(qc_no_meas) # Statevector(qc_no_meas)
 # ══════════════════════════════════════════════════════════════════════════════
 
 
-# Mede A.
+def measure_qubits():
 
-qc.measure(0, 0) 
+    # Mede A.
 
-# Mede B.
+    qc.measure(0, 0) 
+
+    # Mede B.
  
-qc.measure(1, 1)
+    qc.measure(1, 1)
 
-# Mede SUM.
+    # Mede SUM.
 
-qc.measure(2, 2) 
+    qc.measure(2, 2) 
 
-# Mede CARRY.
+    # Mede CARRY.
 
-qc.measure(3, 3)
+    qc.measure(3, 3)
+
+
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# EXIBIÇÃO NO PROMPT
+#
+#
+# Exibe os dados do circuito no prompt de comandos. Os dados impressos são:
+#
+#
+#   ● Diagrama de circuito quântico.
+#
+#   ● Matriz unitária.
+#
+#   ● State Vector.
+#
+#   ● Estatísticas.
+#
+#   ● Resultado bruto.
+#
+#   ● Resultado interpletado.
+#
+# ══════════════════════════════════════════════════════════════════════════════
+
+
+def display_results():
+
+    # Define uma linha horizontal.
+
+    line = "\n=========================================================================\n"
+
+    # Limpa o prompt de comandos antes de imprimir.
+
+    os.system('cls' if os.name == 'nt' else 'clear')
+
+    # Imprime o título do circuito.
+
+    print("\n                         HALF ADDER QUÂNTICO\n")
+    print(line)
+
+    # Imprime o diagrama do circuito (caracteres Unicode).
+
+    print("DIAGRAMA DE CIRCUITO QUÂNTICO:\n\n")
+    print(qc.draw())
+    print(line)
+
+    # Imprime a matriz unitária.
+
+    print("MATRIZ UNITÁRIA:\n\n")
+    print(U.data)
+    print(line)
+
+    # Imprime o vetor de estados.
+
+    print("STATE VECTOR:\n\n")
+    print(state)
+    print(line)
+
+    # Imprime as estatísticas do circuito.
+
+    print("ESTATÍSTICAS:\n\n")
+    print("Número de portas:", qc.size())
+    print("Profundidade:", qc.depth())
+    print("Contagem de portas:", qc.count_ops())
+    print(line)
+
+    # Imprime o resultado bruto.
+
+    print("RESULTADO BRUTO:\n\n")
+    print(counts)
+    print(line)
+
+    # Imprime o resultado das portas.
+
+    print("RESULTADO INTERPRETADO:\n\n")
+    print("A     :", A)
+    print("B     :", B)
+    print("SUM   :", SUM)
+    print("CARRY :", CARRY)
+    print(line)
+
+
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# EXIBIÇÃO DE GRÁFICOS
+#
+#
+# Exibe os gráficos do circuito. Os gráficos gerados são:
+#
+#
+#   ● Diagrama do circuito quântico.
+#
+#   ● Histograma.
+#
+#   ● Esferas de Bloch para cada qubit do circuito.
+#
+#   ● Q-Sphere.
+#
+#   ● State City.
+#
+# ══════════════════════════════════════════════════════════════════════════════
+
+
+def plot_results():
+
+    # Janela 1: Diagrama de Circuito Quântico.
+
+    fig_circuit = plt.figure(figsize=(8, 5))
+    ax_circ = fig_circuit.add_subplot(111)
+    qc.draw(output='mpl', ax=ax_circ)
+    ax_circ.set_title("Diagrama de Circuito Quântico")
+    plt.tight_layout()
+
+    # Janela 2: Histograma com as contagens das execuções.
+
+    fig_hist = plt.figure(figsize=(7, 5))
+    ax_hist = fig_hist.add_subplot(111)
+    counts_dirac = {f"|{string}⟩": valor for string, valor in counts.items()}
+    plot_histogram(counts_dirac, ax=ax_hist)
+    ax_hist.set_title("Resultados da Simulação")
+    plt.tight_layout()
+
+    # Janela 3: Esferas de Bloch Individuais para cada qubit.
+
+    fig_bloch = plot_bloch_multivector(state, title="Esferas de Bloch (Estado dos Qubits)")
+
+    # Janela 4: Q-Sphere para visualizar as amplitudes e fases globais.
+
+    fig_qsphere = plot_state_qsphere(state)
+
+    # Janela 5: State City para mapear tridimensionalmente a Matriz de Densidade.
+
+    fig_city = plot_state_city(
+        state,
+        title="State City (Matriz de Densidade)",
+        figsize=(12, 8)
+    )
+
+    dirac_labels = [
+        rf"$|{i:04b}\rangle$"
+        for i in range(16)
+    ]
+
+    active_states = set(counts.keys())
+
+    for ax in fig_city.get_axes():
+
+        ax.set_xticks(range(16))
+
+        ax.set_xticklabels(
+            dirac_labels
+        )
+
+        ax.set_yticks(range(16))
+
+        ax.set_yticklabels(
+            dirac_labels
+        )
+    
+        for i, tick in enumerate(ax.get_xticklabels()):
+        
+            state_label = f"{i:04b}"
+
+            if state_label in active_states:
+                tick.set_color("red")
+                tick.set_weight("bold")
+
+        for i, tick in enumerate(ax.get_yticklabels()):
+        
+            state_label = f"{i:04b}"
+
+            if state_label in active_states:
+                tick.set_color("red")
+                tick.set_weight("bold")
+
+    # Renderiza simultaneamente todas as janelas gráficas geradas.
+
+    plt.show()
 
 
 
@@ -2345,6 +2539,23 @@ qc.measure(3, 3)
 # State Vector.
 #
 # ══════════════════════════════════════════════════════════════════════════════
+
+
+# Etapa 1: Executa o algoritmo de Grover (filtra as entradas para o Half Adder).
+
+run_grover_algorithm()
+
+# Etapa 2: Executa o circuito Half Adder.
+
+run_half_adder()
+
+# Etapa 3: Extrai os dados do circuito.
+
+U, state = extract_data()
+
+# Etapa 4: Realiza a medição dos qubits.
+
+measure_qubits()
 
 
 # Inicializa o simulador quântico do Qiskit.
@@ -2369,198 +2580,10 @@ SUM = int(bitstring[1])
 CARRY = int(bitstring[0])
 
 
+# Imprime os resultados do circuito no prompt.
 
+display_results()
 
-# ══════════════════════════════════════════════════════════════════════════════
-#
-# IMPRESSÃO NO PROMPT
-#
-#
-# Imprime os dados do circuito no prompt de comandos. Os dados impressos são:
-#
-#
-#   ● Diagrama de circuito quântico.
-#
-#   ● Matriz unitária.
-#
-#   ● State Vector.
-#
-#   ● Estatísticas.
-#
-#   ● Resultado bruto.
-#
-#   ● Resultado interpletado.
-#
-# ══════════════════════════════════════════════════════════════════════════════
+# Exibe os gráficos do circuito.
 
-
-# Define uma linha horizontal.
-
-line = "\n=========================================================================\n"
-
-
-# Limpa o prompt de comandos antes de imprimir.
-
-os.system('cls' if os.name == 'nt' else 'clear')
-
-
-# Imprime o título do circuito.
-
-print("\n                         HALF ADDER QUÂNTICO\n")
-print(line)
-
-
-# Imprime o diagrama do circuito (caracteres Unicode).
-
-print("DIAGRAMA DE CIRCUITO QUÂNTICO:\n\n")
-print(qc.draw())
-print(line)
-
-
-# Imprime a matriz unitária.
-
-print("MATRIZ UNITÁRIA:\n\n")
-print(U.data)
-print(line)
-
-
-# Imprime o vetor de estados.
-
-print("STATE VECTOR:\n\n")
-print(state)
-print(line)
-
-
-# Imprime as estatísticas do circuito.
-
-print("ESTATÍSTICAS:\n\n")
-print("Número de portas:", qc.size())
-print("Profundidade:", qc.depth())
-print("Contagem de portas:", qc.count_ops())
-print(line)
-
-
-# Imprime o resultado bruto.
-
-print("RESULTADO BRUTO:\n\n")
-print(counts)
-print(line)
-
-
-# Imprime o resultado das portas.
-
-print("RESULTADO INTERPRETADO:\n\n")
-print("A     :", A)
-print("B     :", B)
-print("SUM   :", SUM)
-print("CARRY :", CARRY)
-print(line)
-
-
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-#
-# GRÁFICOS
-#
-#
-# Exibe os gráficos do circuito. Os gráficos gerados são:
-#
-#
-#   ● Diagrama do circuito quântico.
-#
-#   ● Histograma.
-#
-#   ● Esferas de Bloch para cada qubit do circuito.
-#
-#   ● Q-Sphere.
-#
-#   ● State City.
-#
-# ══════════════════════════════════════════════════════════════════════════════
-
-
-# Janela 1: Diagrama de Circuito Quântico.
-
-fig_circuit = plt.figure(figsize=(8, 5))
-ax_circ = fig_circuit.add_subplot(111)
-qc.draw(output='mpl', ax=ax_circ)
-ax_circ.set_title("Diagrama de Circuito Quântico")
-plt.tight_layout()
-
-
-# Janela 2: Histograma com as contagens das execuções.
-
-fig_hist = plt.figure(figsize=(7, 5))
-ax_hist = fig_hist.add_subplot(111)
-counts_dirac = {f"|{string}⟩": valor for string, valor in counts.items()}
-plot_histogram(counts_dirac, ax=ax_hist)
-ax_hist.set_title("Resultados da Simulação")
-plt.tight_layout()
-
-
-# Janela 3: Esferas de Bloch Individuais para cada qubit.
-
-fig_bloch = plot_bloch_multivector(state, title="Esferas de Bloch (Estado dos Qubits)")
-
-
-# Janela 4: Q-Sphere para visualizar as amplitudes e fases globais.
-
-fig_qsphere = plot_state_qsphere(state)
-
-
-# Janela 5: State City para mapear tridimensionalmente a Matriz de Densidade.
-
-fig_city = plot_state_city(
-    state,
-    title="State City (Matriz de Densidade)",
-    figsize=(12, 8)
-)
-
-dirac_labels = [
-    rf"$|{i:04b}\rangle$"
-    for i in range(16)
-]
-
-active_states = set(counts.keys())
-
-for ax in fig_city.get_axes():
-
-    ax.set_xticks(range(16))
-
-    ax.set_xticklabels(
-        dirac_labels
-        #rotation=360
-        #ha="right",
-        #va="top"
-    )
-
-    ax.set_yticks(range(16))
-
-    ax.set_yticklabels(
-        dirac_labels
-        #rotation=0
-        #ha="center",
-        #va="center"
-    )
-    
-    for i, tick in enumerate(ax.get_xticklabels()):
-        
-        state_label = f"{i:04b}"
-
-        if state_label in active_states:
-            tick.set_color("red")
-            tick.set_weight("bold")
-
-    for i, tick in enumerate(ax.get_yticklabels()):
-        
-        state_label = f"{i:04b}"
-
-        if state_label in active_states:
-            tick.set_color("red")
-            tick.set_weight("bold")
-
-
-# Renderiza simultaneamente todas as janelas gráficas geradas.
-
-plt.show()
+plot_results()
