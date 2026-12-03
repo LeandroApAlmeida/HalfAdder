@@ -1895,7 +1895,10 @@ from qiskit import QuantumCircuit
 
 from qiskit_aer import AerSimulator
 
-from qiskit.quantum_info import Statevector, Operator
+from qiskit.quantum_info import (
+    Statevector,
+    Operator
+)
 
 from qiskit.visualization import (
     plot_histogram,
@@ -1903,45 +1906,6 @@ from qiskit.visualization import (
     plot_bloch_multivector, 
     plot_state_qsphere
 )
-
-
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-#
-# CIRCUITO HALF ADDER QUÂNTICO COM 4 QUBITS
-#
-#
-# Cria um circuito quântico contendo 4 qubits e 4 registradores clássicos para
-# leitura destes qubits:
-#
-#
-#       ├───────────── Algoritmo de Grover ──────────────┤ ├ Half Adder e Medição ┤
-#
-#        ┌──┐ ┌──┐   ┌──┐ ┌──┐ ┌──┐             ┌──┐ ┌──┐ ┊       ┊ ┌─┐                 
-# q0 |0⟩─┤H ├─┤X ├─●─┤X ├─┤H ├─┤X ├──────●──────┤X ├─┤H ├─┼─●───●─┼─┤M├─────────────
-#        └──┘ └──┘ │ └──┘ └──┘ └──┘      │      └──┘ └──┘ ┊ │   │ ┊ └╥┘
-#        ┌──┐      │      ┌──┐ ┌──┐ ┌──┐ │ ┌──┐ ┌──┐ ┌──┐ ┊ │   │ ┊  ║  ┌─┐
-# q1 |0⟩─┤H ├──────●──────┤H ├─┤X ├─┤H ├─⊕─┤H ├─┤X ├─┤H ├─┼─┼─●─●─┼──╫──┤M├─────────
-#        └──┘             └──┘ └──┘ └──┘   └──┘ └──┘ └──┘ ┊ │ │ │ ┊  ║  └╥┘
-#                                                         ┊ │ │ │ ┊  ║   ║  ┌─┐
-# q2 |0⟩──────────────────────────────────────────────────┼─⊕─⊕─┼─┼──╫───╫──┤M├─────
-#                                                         ┊     │ ┊  ║   ║  └╥┘
-#                                                         ┊     │ ┊  ║   ║   ║  ┌─┐
-# q3 |0⟩──────────────────────────────────────────────────┼─────⊕─┼──╫───╫───╫──┤M├─
-#                                                         ┊       ┊  ║   ║   ║  └╥┘
-#                                                                    ▼ 0 ▼ 1 ▼ 2 ▼ 3
-# c: 4/ ════════════════════════════════════════════════════════════════════════════
-#
-#
-# O circuito em questão filtra as entradas q0 (A) e q1 (B) com o algoritmo de
-# Grover para selecionar o estado ∣10⟩, na sequência, aplica o estado filtrado
-# na entrada do circuito Half Adder para calcular a soma de A = ∣0⟩ e B = ∣1⟩.
-#
-# ══════════════════════════════════════════════════════════════════════════════
-
-
-qc = QuantumCircuit(4, 4)
 
 
 
@@ -2018,7 +1982,6 @@ def run_grover_algorithm():
     #
     # ==========================================================================
 
-
     qc.h(0)
   
     qc.h(1)  
@@ -2059,7 +2022,6 @@ def run_grover_algorithm():
     # pelo operador de difusão.
     #
     # ==========================================================================
-
 
     qc.x(0)
 
@@ -2102,7 +2064,6 @@ def run_grover_algorithm():
     # nele, e os demais estados tem em torno de 0%.
     #
     # ==========================================================================
-
 
     qc.h(0)
 
@@ -2182,7 +2143,7 @@ def run_half_adder():
 
     # ==========================================================================
     #
-    # 1. OPERAÇÃO CNOT(A → SUM):
+    # 1. OPERAÇÃO CNOT(A,SUM):
     #
     #
     # Matematicamente:
@@ -2210,7 +2171,7 @@ def run_half_adder():
 
     # ==========================================================================
     #
-    # 2. OPERAÇÃO CNOT(B → SUM):
+    # 2. OPERAÇÃO CNOT(B,SUM):
     #
     #
     # Matematicamente:
@@ -2241,7 +2202,7 @@ def run_half_adder():
 
     # ==========================================================================
     #
-    # 3. OPERAÇÃO CCX(A,B → CARRY):
+    # 3. OPERAÇÃO CCX(A,B,CARRY):
     #
     #
     # Matematicamente:
@@ -2285,11 +2246,11 @@ def run_half_adder():
 
 def extract_data():
 
-    qc_no_meas = qc.remove_final_measurements(inplace=False)
+    qc_no_measurements = qc.remove_final_measurements(inplace=False)
 
-    U = Operator(qc_no_meas)
+    U = Operator(qc_no_measurements)
 
-    state = Statevector.from_instruction(qc_no_meas)
+    state = Statevector.from_instruction(qc_no_measurements)
 
     return U, state
 
@@ -2330,7 +2291,7 @@ def measure_qubits():
 
     # Mede A.
 
-    qc.measure(0, 0) 
+    qc.measure(0, 0)
 
     # Mede B.
  
@@ -2382,7 +2343,8 @@ def display_results():
 
     # Imprime o título do circuito.
 
-    print("\n                         HALF ADDER QUÂNTICO\n")
+    print(line)
+    print("                          HALF ADDER QUÂNTICO")
     print(line)
 
     # Imprime o diagrama do circuito (caracteres Unicode).
@@ -2475,7 +2437,13 @@ def plot_results():
 
     # Janela 4: Q-Sphere para visualizar as amplitudes e fases globais.
 
-    fig_qsphere = plot_state_qsphere(state)
+    plot_state_qsphere(
+        state,
+        show_state_labels=True,
+        show_state_phases=True,
+        use_degrees=True,
+        figsize=(8, 8)
+    )
 
     # Janela 5: State City para mapear tridimensionalmente a Matriz de Densidade.
 
@@ -2484,6 +2452,9 @@ def plot_results():
         title="State City (Matriz de Densidade)",
         figsize=(12, 8)
     )
+
+    # Formata os estados na notação de Dirac e destaca de vermelho o estado
+    # selecionado.
 
     dirac_labels = [
         rf"$|{i:04b}\rangle$"
@@ -2496,15 +2467,11 @@ def plot_results():
 
         ax.set_xticks(range(16))
 
-        ax.set_xticklabels(
-            dirac_labels
-        )
+        ax.set_xticklabels(dirac_labels)
 
         ax.set_yticks(range(16))
 
-        ax.set_yticklabels(
-            dirac_labels
-        )
+        ax.set_yticklabels(dirac_labels)
     
         for i, tick in enumerate(ax.get_xticklabels()):
         
@@ -2541,19 +2508,25 @@ def plot_results():
 # ══════════════════════════════════════════════════════════════════════════════
 
 
-# Etapa 1: Executa o algoritmo de Grover (filtra as entradas para o Half Adder).
+# Etapa 1: Cria um circuito quântico contendo 4 qubits e 4 registradores clássicos
+# para leitura destes qubits.
+
+qc = QuantumCircuit(4, 4)
+
+
+# Etapa 2: Executa o algoritmo de Grover (filtra as entradas para o Half Adder).
 
 run_grover_algorithm()
 
-# Etapa 2: Executa o circuito Half Adder.
+# Etapa 3: Executa o circuito Half Adder.
 
 run_half_adder()
 
-# Etapa 3: Extrai os dados do circuito.
+# Etapa 4: Extrai os dados do circuito, sem medí-lo.
 
 U, state = extract_data()
 
-# Etapa 4: Realiza a medição dos qubits.
+# Etapa 5: Realiza a medição dos qubits.
 
 measure_qubits()
 
@@ -2562,18 +2535,19 @@ measure_qubits()
 
 simulator = AerSimulator(method="statevector")
 
-# Executa o circuito 1000 vezes para coletar estatísticas de probabilidade.
+# Executa o circuito 1000 vezes para coletar estatísticas.
 
 result = simulator.run(qc, shots=1000).result()
+
 
 # Extrai um dicionário com a contagem das bitstrings obtidas nas medições.
 
 counts = result.get_counts()
 
-
 # Lê os bits A, B, SUM e CARRY.
 
 bitstring = list(counts.keys())[0]
+
 A = int(bitstring[3])
 B = int(bitstring[2])
 SUM = int(bitstring[1])
